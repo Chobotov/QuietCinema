@@ -1,0 +1,134 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vlc="clr-namespace:LibVLCSharp.Avalonia;assembly=LibVLCSharp.Avalonia"
+             x:Class="Videoplayer.Views.MainView">
+
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="10,5"/>
+        </Style>
+        <Style Selector="Button:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#DDD"/>
+            <Setter Property="Foreground" Value="Black"/>
+        </Style>
+    </UserControl.Styles>
+    
+    <Grid RowDefinitions="*, Auto">
+        <vlc:VideoView Name="QuietPlayer" Grid.Row="0" IsHitTestVisible="False" />
+
+        <Panel Name="InputOverlay"
+               Background="#01000000"
+               PointerMoved="OnPointerMoved">
+            </Panel>
+            <Border Grid.Row="1" 
+                    Background="#111" 
+                    Padding="15" 
+                    Name="Settings">
+            <StackPanel Spacing="10">
+                
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <TextBlock Name="CurrentTimeLabel" Text="00:00:00" Foreground="White" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Slider Name="ProgressSlider" 
+                            Grid.Column="1" 
+                            Minimum="0" 
+                            Maximum="100" 
+                            ValueChanged="ProgressSlider_ValueChanged"/>
+                    <TextBlock Name="TotalTimeLabel" Grid.Column="2" Text="00:00:00" Foreground="White" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </Grid>
+                
+                <StackPanel 
+                    Spacing="10" 
+                    Margin="20">
+                    <TextBlock Text="Визуализация аудио-движка" Foreground="Gold" FontWeight="Bold"/>
+    
+                    <StackPanel>
+                        <TextBlock Text="Входящий сигнал (Пики):" FontSize="10" Foreground="Gray"/>
+                        <ProgressBar Name="InputLevelBar" Minimum="0" Maximum="1" Height="10" Foreground="Green"/>
+                    </StackPanel>
+                    
+                    <StackPanel>
+                        <TextBlock Text="Коррекция громкости (Gain):" FontSize="10" Foreground="Gray"/>
+                        <ProgressBar Name="GainBar" Minimum="0" Maximum="4" Height="10" Foreground="Cyan"/>
+                    </StackPanel>
+                </StackPanel>
+                
+                <Border Background="#1A1A1A" Height="100" CornerRadius="5" Margin="0,10">
+                    <Canvas Name="WaveformCanvas" ClipToBounds="True">
+                        <Line Name="TargetLine" Stroke="Red" StrokeThickness="1" StrokeDashArray="4,2" 
+                              StartPoint="0,50" EndPoint="800,50" />
+        
+                        <Polyline Name="InputPath" Stroke="Gray" StrokeThickness="1" Opacity="0.5"/>
+                        <Polyline Name="OutputPath" Stroke="Cyan" StrokeThickness="2"/>
+                    </Canvas>
+                </Border>
+                
+                <Border Background="#333" CornerRadius="5" Padding="10" Margin="0,5">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="20">
+                        <TextBlock Text="Умный звук:" VerticalAlignment="Center" FontWeight="Bold" Foreground="Gold"/>
+        
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,0,0,0">
+                            <CheckBox Name="SmartAudioToggle" 
+                                      Foreground="White"
+                                      IsChecked="True" 
+                                      Content="Включен"
+                                      IsCheckedChanged="SmartAudioToggle_Changed"/>
+                        </StackPanel>
+                        
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="Чувствительность (Threshold):" VerticalAlignment="Center" Foreground="White" FontSize="12"/>
+                            <TextBlock Name="ThresholdValueText" Text="0.15" Foreground="Yellow" FontWeight="Bold"/>
+                            <Slider Name="ThresholdSlider" 
+                                    Width="200" 
+                                    Minimum="0.01" 
+                                    Maximum="0.5" 
+                                    Value="0.1" 
+                                    ValueChanged="ThresholdSlider_ValueChanged"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                
+                <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                        <Button Content="Открыть" Click="OpenFile_Click" />
+                        <Button Content="-10с" Click="Rewind_Click" />
+                        <Button Name="BtnPlayPause" Content="Play" Click="PlayPause_Click" Width="70" HorizontalContentAlignment="Center"/>
+                        <Button Content="+10с" Click="FastForward_Click" />
+                        <Button Content="Stop" Click="Stop_Click" />
+                        <TextBlock Name="StatusLabel" 
+                                   Text="Готов" 
+                                   Foreground="White" 
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                    
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                        <PathIcon Data="{StaticResource speaker_settings_regular}" Foreground="White" VerticalAlignment="Center"/>
+                        <Slider Name="VolumeSlider" 
+                                Width="120" 
+                                Minimum="0" 
+                                Maximum="100" 
+                                Value="80"
+                                ValueChanged="VolumeSlider_ValueChanged"/>
+                        <TextBlock Text="{Binding #VolumeSlider.Value, StringFormat=\{0:0\}}" 
+                                   Foreground="White" Width="30" VerticalAlignment="Center"/>
+                        <Button Name="FullscreenButton" 
+                                Click="FullscreenButton_Click"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="5"
+                                Width="40" Height="40"
+                                ToolTip.Tip="На весь экран (F11)">
+    
+                            <Path Fill="White" 
+                                  Stretch="Uniform" 
+                                  Data="M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M19,14V19H14V17H17V14H19M10,19H5V14H7V17H10V19Z" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
