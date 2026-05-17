@@ -19,6 +19,8 @@ public partial class MainView : UserControl
     private readonly MediaPlayer? _mediaPlayer;
     private readonly SmartAudioProcessor _audioProcessor = new();
 
+    private MediaPlayer.LibVLCAudioSetupCb? _audioSetupCallback;
+    
     private IWavePlayer? _waveOut;
     private BufferedWaveProvider? _waveProvider;
 
@@ -31,8 +33,19 @@ public partial class MainView : UserControl
         InitializeComponent();
         
         Core.Initialize();
+        
+        // НАЙДИ ГДЕ СОЗДАЕТСЯ LibVLC И ЗАМЕНИ НА ЭТО:
+        string[] vlcArgs = new string[]
+        {
+            "--demux=avformat",          // Принудительно используем продвинутый демуксер FFmpeg вместо стандартного vlc-avi
+            "--avi-index=1",             // Заставляем VLC принудительно восстанавливать/сканировать индекс AVI
+            "--codec=avcodec",           // Форсируем использование стабильных кодеков FFmpeg
+            "--audio-desync=0",          // Жесткая синхронизация аудио и видео
+            // Опционально, если VLC ругается на вывод:
+            // "--aout=amem"             // Явно говорим использовать вывод в память (коллбеки)
+        };
 
-        _libVLC = new LibVLC();
+        _libVLC = new LibVLC(vlcArgs);
         _mediaPlayer = new MediaPlayer(_libVLC);
         QuietPlayer.MediaPlayer = _mediaPlayer;
         SetupSmartAudio();
@@ -235,7 +248,7 @@ public partial class MainView : UserControl
         _mediaPlayer.SetAudioFormat("S16N", 44100, 2); // Просим VLC отдавать 16-бит
         _mediaPlayer.SetAudioCallbacks(OnAudioPlay, null, null, null, null);
     }
-
+    
     private void SmartAudioToggle_Changed(object? sender, RoutedEventArgs e)
     {
         if (_audioProcessor != null && SmartAudioToggle != null)
@@ -358,7 +371,7 @@ public partial class MainView : UserControl
             media.AddOption("compressor-ratio=20.0");
             media.AddOption("no-video-title-show");
             media.AddOption("input-repeat=0");
-
+            
             _mediaPlayer.EnableMouseInput = false;
             _mediaPlayer.EnableKeyInput = false;
 
