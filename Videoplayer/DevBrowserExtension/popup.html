@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>QuietCinema</title>
+    <link rel="stylesheet" href="popup.css">
+    <script src="popup.js" type="module"></script>
+</head>
+<body>
+    <header>
+        <h1>QuietCinema</h1>
+        <div class="language-selector" role="group" data-aria-label="interfaceLanguage">
+            <button type="button" data-language="ru" data-aria-label="russian" aria-pressed="true" disabled>Rus</button>
+            <span aria-hidden="true">|</span>
+            <button type="button" data-language="en" data-aria-label="english" aria-pressed="false" disabled>Eng</button>
+        </div>
+        <button id="toggle" type="button" data-text="enable" disabled></button>
+    </header>
+    <p id="status" role="status" data-text="checkingTab"></p>
+
+    <section class="waves" data-aria-label="tabAudio">
+        <figure>
+            <figcaption data-text="originalAudio"></figcaption>
+            <canvas id="before" width="648" height="112" role="img" data-aria-label="originalAmplitude"></canvas>
+        </figure>
+        <figure>
+            <figcaption data-text="processedAudio"></figcaption>
+            <canvas id="after" width="648" height="112" role="img" data-aria-label="processedAmplitude"></canvas>
+        </figure>
+        <div class="timeline"><span data-text="timelineStart"></span><span data-text="now"></span></div>
+    </section>
+
+    <div id="pro-info" hidden>
+        <p data-text="proSettings"></p>
+        <div id="pro-purchase" hidden>
+            <a id="buy-pro" href="https://app.lava.top/products/44823f49-6813-4757-8ad0-807cbb89c841" target="_blank" rel="noopener noreferrer" data-text="buyPro"></a>
+            <details>
+                <summary data-text="haveKey"></summary>
+                <form id="activate-pro" novalidate>
+                    <label for="license-key" data-text="licenseKey"></label>
+                    <input id="license-key" type="password" autocomplete="off" maxlength="512" required>
+                    <button type="submit" data-text="activate"></button>
+                </form>
+            </details>
+            <p id="license-status" role="status"></p>
+        </div>
+    </div>
+
+    <fieldset id="settings" aria-labelledby="settings-title" disabled>
+        <div class="settings-header">
+            <h2 id="settings-title" data-text="audioSettings"></h2>
+            <button id="reset" type="button" data-text="reset"></button>
+        </div>
+        <label for="targetLevel"><span data-text="targetLevel"></span> <span class="value"></span></label>
+        <input id="targetLevel" type="range" step="0.005">
+        <label for="maxGain"><span data-text="maxGain"></span> <span class="value"></span></label>
+        <div class="gain-range">
+            <input id="maxGain" type="range" step="0.1">
+            <span id="pro-gain-range" data-text="proGainRange" hidden></span>
+        </div>
+        <label for="ceiling"><span data-text="ceiling"></span> <span class="value"></span></label>
+        <input id="ceiling" type="range" step="0.005">
+
+        <details>
+            <summary data-text="responseTimes"></summary>
+            <label for="attackMilliseconds"><span data-text="attack"></span> <span class="value"></span></label>
+            <input id="attackMilliseconds" type="range" step="1">
+            <label for="releaseMilliseconds"><span data-text="release"></span> <span class="value"></span></label>
+            <input id="releaseMilliseconds" type="range" step="10">
+        </details>
+    </fieldset>
+</body>
+</html>

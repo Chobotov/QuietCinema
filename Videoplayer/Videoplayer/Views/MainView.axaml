@@ -15,14 +15,20 @@
             <Setter Property="Background" Value="#DDD"/>
             <Setter Property="Foreground" Value="Black"/>
         </Style>
+        <Style Selector="Button:focus /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FFD54F"/>
+            <Setter Property="Foreground" Value="Black"/>
+        </Style>
+        <Style Selector="CheckBox:focus">
+            <Setter Property="Foreground" Value="#FFD54F"/>
+        </Style>
     </UserControl.Styles>
     
     <Grid RowDefinitions="*, Auto">
         <vlc:VideoView Name="QuietPlayer" Grid.Row="0" IsHitTestVisible="False" />
 
         <Panel Name="InputOverlay"
-               Background="#01000000"
-               PointerMoved="OnPointerMoved">
+               Background="#01000000">
             </Panel>
             <Border Grid.Row="1" 
                     Background="#111" 

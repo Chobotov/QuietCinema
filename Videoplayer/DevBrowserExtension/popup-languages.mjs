@@ -1,0 +1,53 @@
+const messages = {
+    interfaceLanguage: ["Язык интерфейса", "Interface language"],
+    russian: ["Русский", "Russian"],
+    english: ["Английский", "English"],
+    enable: ["Включить", "Enable"],
+    disable: ["Выключить", "Disable"],
+    checkingTab: ["Проверяю вкладку…", "Checking the tab…"],
+    tabAudio: ["Звук вкладки", "Tab audio"],
+    originalAudio: ["Исходный звук", "Original audio"],
+    processedAudio: ["После обработки", "Processed audio"],
+    originalAmplitude: ["Амплитуда до обработки", "Amplitude before processing"],
+    processedAmplitude: ["Амплитуда после обработки", "Amplitude after processing"],
+    timelineStart: ["−8 с", "−8 s"],
+    now: ["Сейчас", "Now"],
+    proSettings: [
+        "Целевой уровень, потолок пиков и скорость реакции можно изменить в Pro.",
+        "Pro lets you adjust the target level, peak ceiling, and response times."
+    ],
+    buyPro: ["Купить Pro", "Buy Pro"],
+    haveKey: ["Уже есть ключ", "I already have a key"],
+    licenseKey: ["Ключ из письма QuietCinema", "Key from the QuietCinema email"],
+    activate: ["Активировать", "Activate"],
+    audioSettings: ["Настройки звука", "Audio settings"],
+    reset: ["Сбросить", "Reset"],
+    targetLevel: ["Целевой уровень", "Target level"],
+    maxGain: ["Макс. усиление", "Max gain"],
+    proGainRange: ["Выше 3× доступно в Pro, до 6×", "Above 3× requires Pro (up to 6×)"],
+    ceiling: ["Потолок пиков", "Peak ceiling"],
+    responseTimes: ["Скорость реакции", "Response times"],
+    attack: ["Снижение усиления", "Gain reduction"],
+    release: ["Повышение усиления", "Gain recovery"],
+    milliseconds: ["мс", "ms"],
+    switchingCapture: ["Переключаю обработку…", "Switching audio processing…"],
+    captureEnabled: ["Обработка включена для этой вкладки", "Audio processing is enabled for this tab"],
+    captureDisabled: ["Обработка выключена для этой вкладки", "Audio processing is disabled for this tab"],
+    checkingLicense: ["Проверяю ключ…", "Checking the key…"],
+    settingsSaveFailed: ["Не удалось сохранить настройки.", "Could not save the settings."],
+    languageSaveFailed: ["Не удалось сохранить язык интерфейса.", "Could not save the interface language."],
+    toggleFailed: ["Не удалось переключить обработку.", "Could not switch audio processing."],
+    captureBusy: ["Дождись завершения переключения.", "Wait for audio processing to finish switching."],
+    captureFailed: ["Не удалось обработать звук этой вкладки.", "Could not process this tab’s audio."],
+    proAccessCheckFailed: ["Не удалось проверить доступ к Pro.", "Could not verify Pro access."],
+    licenseCheckFailed: ["Не удалось проверить ключ. Попробуй ещё раз.", "Could not verify the key. Try again."],
+    purchaseUnavailable: ["Оплата Pro пока недоступна.", "Pro purchases are currently unavailable."],
+    licenseKeyRequired: ["Введи ключ из письма QuietCinema.", "Enter the key from the QuietCinema email."],
+    licenseInvalid: ["Ключ QuietCinema Pro недействителен.", "The QuietCinema Pro key is invalid."],
+    tabUnavailable: ["Активная вкладка недоступна.", "The active tab is unavailable."],
+    popupOpenFailed: ["Не удалось открыть QuietCinema.", "Could not open QuietCinema."]
+};
+
+export function translate(key, language) {
+    return Object.hasOwn(messages, key) ? messages[key][language === "en" ? 1 : 0] : "";
+}

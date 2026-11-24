@@ -22,7 +22,5 @@
         <PackageReference Include="CommunityToolkit.Mvvm" />
         <PackageReference Include="LibVLCSharp" />
         <PackageReference Include="LibVLCSharp.Avalonia" />
-        <PackageReference Include="NAudio" />
-        <PackageReference Include="VideoLAN.LibVLC.Windows" />
     </ItemGroup>
 </Project>

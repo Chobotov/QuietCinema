@@ -1,0 +1,12 @@
+{
+    "name": "quietcinema-licensing",
+    "private": true,
+    "engines": { "node": ">=22.13.0" },
+    "scripts": {
+        "start": "node start.mjs",
+        "test": "node --test"
+    },
+    "dependencies": {
+        "nodemailer": "10.6.1"
+    }
+}
