@@ -83,3 +83,16 @@ test("applies a new peak ceiling during playback without clearing the delay buff
     assert.equal(left[0], 0.25);
     assert.equal(right[0], -0.25);
 });
+
+test("disconnect clears both delay lines and restores unity gain", () => {
+    const processor = createProcessor(48000);
+    render(processor, 0.8, -0.8);
+    render(processor, 0.8, -0.8);
+    assert.ok(processor.gain < 1);
+    assert.equal(processor.process([[]], [[new Float32Array(128), new Float32Array(128)]], defaultParameters), true);
+    assert.equal(processor.gain, 1);
+    for (let block = 0; block < 2; block++) {
+        const output = render(processor, 0);
+        assert.ok(output.every(channel => channel.every(sample => sample === 0)));
+    }
+});

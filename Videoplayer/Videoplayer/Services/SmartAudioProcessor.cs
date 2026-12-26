@@ -5,6 +5,9 @@ namespace Videoplayer.Services;
 
 public sealed class SmartAudioProcessor
 {
+    public const int SampleRate = 44100;
+    public const int Channels = 2;
+    public const int FrameBytes = Channels * sizeof(short);
     private const int HistoryCapacity = 100;
     private readonly Queue<float> _inputHistory = new();
     private readonly Queue<float> _outputHistory = new();
@@ -26,7 +29,7 @@ public sealed class SmartAudioProcessor
 
     public void Process(byte[] buffer, int length)
     {
-        if (length < 2 || (length & 1) != 0)
+        if (length < FrameBytes || length > buffer.Length || length % FrameBytes != 0)
             return;
 
         int sampleCount = length / 2;
@@ -61,14 +64,17 @@ public sealed class SmartAudioProcessor
         float smoothing = targetGain < _currentGain ? attack : release;
         double outputSumSquares = 0;
 
-        for (int index = 0; index < length; index += 2)
+        for (int frame = 0; frame < length; frame += FrameBytes)
         {
+            // The smoothing coefficient is defined per frame, shared by both channels.
             _currentGain += (targetGain - _currentGain) * smoothing;
-
-            float processed = (ReadSample(buffer, index) / 32768f) * _currentGain;
-            processed = Math.Clamp(processed, -limiter, limiter);
-            WriteSample(buffer, index, processed);
-            outputSumSquares += processed * processed;
+            for (int index = frame; index < frame + FrameBytes; index += sizeof(short))
+            {
+                float processed = (ReadSample(buffer, index) / 32768f) * _currentGain;
+                processed = Math.Clamp(processed, -limiter, limiter);
+                WriteSample(buffer, index, processed);
+                outputSumSquares += processed * processed;
+            }
         }
 
         float outputRms = (float)Math.Sqrt(outputSumSquares / sampleCount);
@@ -110,7 +116,7 @@ public sealed class SmartAudioProcessor
     private static float GetSmoothingFactor(float milliseconds)
     {
         float seconds = Math.Max(milliseconds, 1.0f) / 1000.0f;
-        return 1.0f - MathF.Exp(-1.0f / (44100.0f * seconds));
+        return 1.0f - MathF.Exp(-1.0f / (SampleRate * seconds));
     }
 
     private static short ReadSample(byte[] buffer, int index) =>

@@ -89,11 +89,54 @@ test("PaymentConfirmation_MailTemporarilyFails_RetriesUsingTheSameKey", async (t
     await deliver();
     assert.equal(attempts.length, 1);
     const logged = logError.mock.calls[0].arguments.join(" ");
-    assert.match(logged, /EMESSAGE DATA 500 - 500 validation failed for \[recipient\]: \[license key\] RequestID: test-request/);
-    assert.doesNotMatch(logged, /buyer@example\.test|QCPro-/);
+    assert.match(logged, /EMESSAGE DATA 500 -/);
+    assert.doesNotMatch(logged, /buyer@example\.test|QCPro-|test-request|validation failed/);
+    assert.ok(!logged.includes(payment.contractId));
     assert.equal(database.prepare("SELECT email FROM licenses").get().email, payment.buyer.email);
     database.exec("UPDATE licenses SET retry_at = 0");
     await deliver();
     assert.deepEqual(attempts, [attempts[0], attempts[0]]);
     assert.equal(database.prepare("SELECT email FROM licenses").get().email, null);
+});
+
+test("Invalid and oversized JSON leave the database unchanged", async (t) => {
+    const { apiUrl, database } = await fixture(t, () => assert.fail("Unexpected email"));
+    for (const body of ["{", JSON.stringify({ key: "a".repeat(16384) })]) {
+        const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body
+        });
+        assert.equal(response.status, 400);
+        assert.equal(response.headers.get("cache-control"), "no-store");
+    }
+    assert.equal(database.prepare("SELECT count(*) AS n FROM licenses").get().n, 0);
+});
+
+test("Validation does not reflect unknown keys or cache a denial", async (t) => {
+    const { apiUrl } = await fixture(t, () => assert.fail("Unexpected email"));
+    const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: "example-invalid" })
+    });
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(await response.text(), "");
+});
+
+test("Revoking a pending order stops retries", async (t) => {
+    let calls = 0;
+    t.mock.method(console, "error", () => {});
+    const { postPayment, deliver, database } = await fixture(t, async () => {
+        calls++;
+        throw new Error("Mail unavailable");
+    });
+    assert.equal((await postPayment(payment)).status, 204);
+    await deliver();
+    assert.equal(calls, 1);
+    database.prepare("UPDATE licenses SET revoked = 1, email = NULL, retry_at = 0 WHERE contract_id = ?")
+        .run(payment.contractId);
+    await deliver();
+    assert.equal(calls, 1);
 });

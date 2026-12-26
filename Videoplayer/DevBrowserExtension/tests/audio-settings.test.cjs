@@ -66,3 +66,12 @@ test("validateProLicense_ServerUnavailable_RejectsWithoutDenial", async (t) => {
 
     await assert.rejects(validateProLicense("test-key", apiUrl), /License check failed/);
 });
+
+test("offline access ends exactly at seven days and rejects future timestamps", async () => {
+    const { hasProAccess, recheckAfter } = await proLicense;
+    const license = confirmedLicense();
+    const expiry = license.validatedAt + 7 * recheckAfter;
+    assert.equal(hasProAccess(license, apiUrl, license.validatedAt - 1), false);
+    assert.equal(hasProAccess(license, apiUrl, expiry - 1), true);
+    assert.equal(hasProAccess(license, apiUrl, expiry), false);
+});

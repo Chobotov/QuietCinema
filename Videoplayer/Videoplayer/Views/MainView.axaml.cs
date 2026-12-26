@@ -71,9 +71,9 @@ public partial class MainView : UserControl
             return;
         }
 
-        _audioOutput.Initialize(44100, 16, 2);
+        _audioOutput.Initialize(SmartAudioProcessor.SampleRate, 16, SmartAudioProcessor.Channels);
         _audioOutput.Start();
-        _mediaPlayer.SetAudioFormat("S16N", 44100, 2);
+        _mediaPlayer.SetAudioFormat("S16N", SmartAudioProcessor.SampleRate, SmartAudioProcessor.Channels);
         _mediaPlayer.SetAudioCallbacks(OnAudioPlay, null, null, null, null);
     }
 
@@ -82,7 +82,7 @@ public partial class MainView : UserControl
         if (_disposed || _audioOutput is null)
             return;
 
-        int length = checked((int)count * 4);
+        int length = checked((int)count * SmartAudioProcessor.FrameBytes);
         byte[] buffer = ArrayPool<byte>.Shared.Rent(length);
         try
         {

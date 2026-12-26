@@ -82,17 +82,10 @@ export function createLicenseServer({ database, webhookSecret, licenseSecret, se
                 const detail = typeof error?.response === "string"
                     ? error.response.match(/^[45]\d{2}[ -]([45]\.\d{1,3}\.\d{1,3})\b/)?.[1] ?? "-"
                     : "-";
-                const rejection = status === 500 && command === "DATA" && typeof error.response === "string"
-                    ? error.response
-                        .replaceAll(row.email, "[recipient]")
-                        .replaceAll(key, "[license key]")
-                        .replace(/[^\s<>"',;]+@[^\s<>"',;]+/g, "[address]")
-                        .replace(/[\u0000-\u001f\u007f]+/g, " ")
-                        .slice(0, 350)
-                    : "-";
+                // Provider replies can contain personal data, keys and tracking identifiers.
                 console.error(
-                    "Could not send license for order %s. SMTP: %s, %s, %s %s. Delivery will be retried. Reply: %s",
-                    row.contract_id, code, command, status, detail, rejection
+                    "License delivery failed. SMTP: %s, %s, %s %s. Delivery will be retried.",
+                    code, command, status, detail
                 );
             }
         }

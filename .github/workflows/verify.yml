@@ -1,0 +1,51 @@
+name: Verify QuietCinema
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.x', '24.x']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Validate server lockfile and mail dependency
+        working-directory: Videoplayer/QuietCinema.Licensing
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --input-type=module -e "import 'nodemailer'"
+          node --check start.mjs
+          bash -n deploy-ubuntu.sh
+      - name: Test tab audio and licensing on loopback
+        run: node --experimental-test-coverage --test Videoplayer/DevBrowserExtension/tests/*.test.cjs Videoplayer/QuietCinema.Licensing/server.test.mjs
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build the Windows desktop project
+        run: dotnet build Videoplayer/Videoplayer.Desktop/Videoplayer.Desktop.csproj -c Release
+      - name: Check stereo processing and gain timing
+        run: dotnet run --project Videoplayer/AudioChecks/AudioChecks.csproj -c Release
